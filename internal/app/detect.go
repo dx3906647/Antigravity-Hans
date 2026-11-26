@@ -26,14 +26,14 @@ type Detected struct {
 func IsProcessMatch(pName, pExe string, cfg Config) bool {
 	if IsMac {
 		pNameLower := strings.ToLower(pName)
-		pExeLower := strings.ToLower(pExe)
-		exeLower := strings.ToLower(cfg.Exe)
 		if cfg.IsIDE() {
-			return strings.Contains(pExeLower, "antigravity ide.app") || pNameLower == "antigravity ide"
+			return strings.Contains(strings.ToLower(pExe), "antigravity ide.app") || pNameLower == "antigravity ide"
 		}
-		return strings.Contains(pExeLower, "antigravity.app") ||
-			pNameLower == "antigravity" ||
-			filepath.Base(pExeLower) == exeLower
+		// 桌面版的辅助进程可能在主程序退出后继续运行。
+		if pExe != "" {
+			return IsMacMainExe(pExe, cfg)
+		}
+		return strings.EqualFold(pName, cfg.Exe)
 	}
 
 	if IsLinux {
